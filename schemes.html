@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Schemes Found - Sahayak AI</title>
+  <link rel="stylesheet" href="/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Baloo+2:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body data-page="schemes">
+  <div class="noise-overlay"></div>
+  <header style="background: linear-gradient(90deg, #1E1B4B, #0F0E17); border-bottom: none">
+    <a href="scheme-form.html" style="font-weight: 500; opacity: 0.8; margin-right: 16px; color:white">← Back</a>
+    <div style="font-weight: 700; font-family: 'Sora', sans-serif; color:white">Step 2 of 4</div>
+    <div style="margin-left:auto">
+       <button onclick="switchLanguage(window.currentLang === 'hi' ? 'en' : 'hi')" class="pill bg-saffron" style="color:white; border:none; cursor:pointer">HI|EN</button>
+    </div>
+  </header>
+
+  <div style="background: linear-gradient(135deg, #1E1B4B, #1A1927); padding: 40px 20px 60px; color:white; text-align:center">
+     <div style="font-size: 0.9rem; opacity: 0.7; margin-bottom: 8px" id="params-text">Results for Profile</div>
+     <div style="font-size: 2.5rem; font-family: 'Sora', sans-serif; font-weight: 800; color: var(--saffron)"><span id="count-number">0</span> <span data-lang-key="schemes_found">Schemes Found</span></div>
+  </div>
+
+  <div style="max-width: 800px; margin: -20px auto 40px; padding: 0 20px; overflow-x: auto; white-space: nowrap">
+     <div class="card" style="display:inline-flex; padding: 12px; gap: 8px; border-radius: 999px; width:auto">
+       <button class="pill" style="background:var(--bg-card-2); border:1px solid var(--border); color:var(--text); cursor:pointer">All</button>
+       <button class="pill" style="background:var(--bg-card-2); border:1px solid var(--border); color:var(--text); cursor:pointer">🍚 Food</button>
+       <button class="pill" style="background:var(--bg-card-2); border:1px solid var(--border); color:var(--text); cursor:pointer">🏥 Health</button>
+       <button class="pill" style="background:var(--bg-card-2); border:1px solid var(--border); color:var(--text); cursor:pointer">📚 Education</button>
+       <button class="pill" style="background:var(--bg-card-2); border:1px solid var(--border); color:var(--text); cursor:pointer">👴 Pension</button>
+     </div>
+  </div>
+
+  <div class="container" style="max-width: 800px; padding-bottom: 100px;">
+     <h2 style="font-size: 1.4rem; font-family: 'Sora', sans-serif; margin-bottom: 24px; color: var(--saffron); border-left: 4px solid var(--saffron); padding-left: 12px" data-lang-key="central_heading">Central Schemes</h2>
+     <div id="central-grid" style="display:flex; flex-direction:column; gap: 16px; margin-bottom: 40px">
+        <!-- Rendered by JS -->
+     </div>
+
+     <h2 style="font-size: 1.4rem; font-family: 'Sora', sans-serif; margin-bottom: 24px; color: var(--green); border-left: 4px solid var(--green); padding-left: 12px" data-lang-key="state_heading">State Schemes</h2>
+     <div id="state-grid" style="display:flex; flex-direction:column; gap: 16px">
+        <!-- Rendered by JS -->
+     </div>
+  </div>
+
+  <script src="/lang.js"></script>
+  <script src="/schemes-data.js"></script>
+  <script src="/state-schemes.js"></script>
+  <script src="/app.js"></script>
+  <script src="/supabase-client.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+       const fstr = localStorage.getItem('sahayak_form');
+       if(!fstr) return location.href='scheme-form.html';
+       const formData = JSON.parse(fstr);
+       
+       document.getElementById('params-text').innerText = `Results for ${formData.state} · ${formData.category}`;
+       
+       let results = { central:[], state:[] };
+       if(window.querySchemes) {
+           results = await window.querySchemes(formData);
+       } else {
+           // Fallback if supabase client is not ready
+           const allData = [...(window.SCHEMES_DATA || []), ...(window.C_SCHEMES || [])];
+           const stateData = [...(window.S_SCHEMES || []), ...(window.STATE_SCHEMES || [])];
+           results.central = filterSchemes(allData, formData, 'CENTRAL');
+           results.state = filterSchemes(stateData, formData, 'STATE', formData.stateCode);
+       }
+       
+       const count = results.central.length + results.state.length;
+       countUp(document.getElementById('count-number'), count, 1000);
+
+       window.currentSchemes = results;
+       
+       renderSchemesGrid('central-grid', results.central, formData);
+       renderSchemesGrid('state-grid', results.state, formData);
+    });
+
+    function renderSchemesGrid(id, schemes, userProfile) {
+       const grid = document.getElementById(id);
+       if(!schemes || !schemes.length) { grid.innerHTML = "<div class='muted'>No matching schemes found.</div>"; return; }
+       
+       const lang = window.currentLang || 'en';
+       grid.innerHTML = '';
+       schemes.forEach(s => {
+           // createSchemeCard from app.js builds the rich card with why eligible and know more accordion
+           grid.appendChild(createSchemeCard(s, lang, userProfile));
+       });
+       applyLanguage(lang);
+    }
+
+    function generateLetter(name) {
+       localStorage.setItem('sahayak_req_scheme_name', name);
+       location.href = 'letter.html';
+    }
+  </script>
+</body>
+</html>

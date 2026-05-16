@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="auth-token" content="QXJwaXQgU2luZ2g=">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sahayak AI - Home</title>
+  <link rel="stylesheet" href="/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Baloo+2:wght@700;800&family=DM+Sans:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+  <script>
+    (function() {
+      var lang = localStorage.getItem('sahayak_lang');
+      var dark = localStorage.getItem('sahayak_dark');
+      if (!lang) { window.location.replace('splash.html'); return; }
+      if (dark === 'false') { document.documentElement.removeAttribute('data-theme'); }
+      if (lang) { document.documentElement.lang = lang; }
+    })();
+  </script>
+  <style>
+    .hero { position: relative; padding: 80px 20px 60px; overflow: hidden; }
+    .hero-bg { position: absolute; right: -80px; top: -80px; font-size: 400px; color: rgba(249,115,22,0.04); pointer-events: none; }
+    .mode-card { display: block; text-align: left; cursor: pointer; text-decoration: none; position: relative; overflow: hidden; border-radius: 20px; padding: 28px 24px 24px; color: white; border: 1px solid var(--border); transition: all var(--transition); }
+    .mode-card:hover { transform: translateY(-6px); box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
+    .mc-1 { background: linear-gradient(135deg, #1E1B4B 0%, #2D2A6E 100%); }
+    .mc-2 { background: linear-gradient(135deg, #052E16 0%, #065F46 100%); }
+    .mc-3 { background: linear-gradient(135deg, #0C1445 0%, #1E3A8A 100%); }
+    .mc-4 { background: linear-gradient(135deg, #1E0533 0%, #4C1D95 100%); }
+  </style>
+</head>
+<body>
+  <div class="noise-overlay"></div>
+  
+  <header>
+    <div style="font-weight: 700; font-family: 'Sora', sans-serif; display:flex; align-items:center; gap:8px">
+      <span style="color:var(--saffron); font-size:1.2rem">☸</span> Sahayak AI
+    </div>
+    <div style="margin-left:auto; display:flex; align-items:center; gap:16px;">
+      <a href="#about" data-lang-key="header_about">About</a>
+      <a href="#contact" data-lang-key="header_contact">Contact</a>
+      <button onclick="toggleDarkMode()" style="background:transparent; border:none; cursor:pointer; color:var(--text)">🌙/☀️</button>
+      <button onclick="switchLanguage(window.currentLang === 'hi' ? 'en' : 'hi')" class="pill bg-saffron" style="color:white; border:none; cursor:pointer">HI|EN</button>
+    </div>
+  </header>
+
+  <section class="hero center">
+    <div class="hero-bg">☸</div>
+    <div class="pill" style="border: 1px solid var(--saffron); color: var(--saffron); margin-bottom: 24px;" data-lang-key="hero_eyebrow">🏆 E-Governance Assistant For Citizens — Theme 3 Aligned</div>
+    <h1 style="font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 12px; max-width: 800px; margin-inline: auto;" data-lang-key="hero_heading">Universal Eligibility Intelligence</h1>
+    <p style="opacity: 0.65; max-width: 600px; margin: 0 auto;" data-lang-key="hero_sub">For Citizens. For Government. Explained. Auditable. Free.</p>
+    
+    <div class="flex justify-center" style="gap: 40px; margin-top: 32px">
+      <div>
+        <div class="stat-number text-saffron" style="font-size: 2.2rem; font-weight:800; font-family:'Sora',sans-serif" data-target="120">0</div>
+        <div style="font-size: 11px; opacity:0.5; text-transform:uppercase" data-lang-key="stat_schemes">SCHEMES</div>
+      </div>
+      <div style="width: 1px; background: rgba(255,255,255,0.1)"></div>
+      <div>
+        <div class="stat-number text-saffron" style="font-size: 2.2rem; font-weight:800; font-family:'Sora',sans-serif" data-target="30">0</div>
+        <div style="font-size: 11px; opacity:0.5; text-transform:uppercase" data-lang-key="stat_services">SERVICES</div>
+      </div>
+      <div style="width: 1px; background: rgba(255,255,255,0.1)"></div>
+      <div>
+        <div class="text-saffron" style="font-size: 2.2rem; font-weight:800; font-family:'Sora',sans-serif">✓</div>
+        <div style="font-size: 11px; opacity:0.5; text-transform:uppercase" data-lang-key="stat_tender">TENDER</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container" style="max-width: 800px; margin-bottom: 60px;">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      
+      <a href="scheme-form.html" class="mode-card mc-1">
+        <div style="position: absolute; right: -40px; top: -40px; width: 100px; height: 100px; border-radius: 50%; background: var(--saffron-soft)"></div>
+        <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(249,115,22,0.15); display:flex; align-items:center; justify-content:center; font-size:24px">🎯</div>
+        <h3 style="margin-top: 16px; font-size: 1.15rem" data-lang-key="mode1_title">Find My Scheme</h3>
+        <p style="opacity: 0.6; font-size: 0.85rem; margin-bottom: 12px" data-lang-key="mode1_sub">Eligibility filter + OCR scanning + AI letter</p>
+        <div style="font-size: 0.8rem; opacity: 0.55; line-height:1.8">
+          <div data-lang-key="mode1_b1">✓ 120+ schemes</div>
+          <div data-lang-key="mode1_b2">✓ OCR document scan</div>
+          <div data-lang-key="mode1_b3">✓ AI letter in your language</div>
+        </div>
+        <div class="pill bg-saffron" style="margin-top: 20px; color:white; padding: 6px 16px" data-lang-key="btn_start">Start →</div>
+      </a>
+
+      <a href="problem-list.html" class="mode-card mc-2">
+        <div style="position: absolute; right: -40px; top: -40px; width: 100px; height: 100px; border-radius: 50%; background: rgba(22,163,74,0.12)"></div>
+        <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(22,163,74,0.15); display:flex; align-items:center; justify-content:center; font-size:24px">🔧</div>
+        <h3 style="margin-top: 16px; font-size: 1.15rem" data-lang-key="mode2_title">Solve My Problem</h3>
+        <p style="opacity: 0.6; font-size: 0.85rem; margin-bottom: 12px" data-lang-key="mode2_sub">Find steps for any govt process</p>
+        <div style="font-size: 0.8rem; opacity: 0.55; line-height:1.8">
+          <div data-lang-key="mode2_b1">✓ 30 govt services</div>
+          <div data-lang-key="mode2_b2">✓ Documents & process</div>
+          <div data-lang-key="mode2_b3">✓ Office + helpline</div>
+        </div>
+        <div class="pill bg-green" style="margin-top: 20px; color:white; padding: 6px 16px" data-lang-key="btn_explore">Explore →</div>
+      </a>
+
+      <a href="tender.html" class="mode-card mc-3">
+        <div style="position: absolute; right: -40px; top: -40px; width: 100px; height: 100px; border-radius: 50%; background: rgba(59,130,246,0.12)"></div>
+        <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(59,130,246,0.15); display:flex; align-items:center; justify-content:center; font-size:24px">📋</div>
+        <h3 style="margin-top: 16px; font-size: 1.15rem" data-lang-key="mode3_title">Tender Analyzer</h3>
+        <p style="opacity: 0.6; font-size: 0.85rem; margin-bottom: 12px" data-lang-key="mode3_sub">Government procurement evaluation</p>
+        <div style="font-size: 0.8rem; opacity: 0.55; line-height:1.8">
+          <div data-lang-key="mode3_b1">✓ Upload tender PDF</div>
+          <div data-lang-key="mode3_b2">✓ AI extracts criteria</div>
+          <div data-lang-key="mode3_b3">✓ Pass/fail with reasons</div>
+        </div>
+        <div class="pill" style="background:#3B82F6; margin-top: 20px; color:white; padding: 6px 16px" data-lang-key="btn_analyze">Analyze →</div>
+      </a>
+
+      <a href="tender.html?multi=true" class="mode-card mc-4" style="background: linear-gradient(135deg, #0C1445 0%, #1E40AF 100%)">
+        <div style="position: absolute; right: -40px; top: -40px; width: 100px; height: 100px; border-radius: 50%; background: rgba(59,130,246,0.12)"></div>
+        <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(30,64,175,0.3); display:flex; align-items:center; justify-content:center; font-size:24px">👥</div>
+        <h3 style="margin-top: 16px; font-size: 1.15rem" data-lang-hi="बहु-बोलीदाता विश्लेषण">Multi-Bidder Analysis</h3>
+        <p style="opacity: 0.6; font-size: 0.85rem; margin-bottom: 12px">Evaluate multiple bidders</p>
+        <div style="font-size: 0.8rem; opacity: 0.55; line-height:1.8">
+          <div>✓ Evaluate multiple bidders</div>
+          <div>✓ Comparative report</div>
+          <div>✓ CRPF-style procurement</div>
+        </div>
+        <div class="pill" style="background:#1E40AF; margin-top: 20px; color:white; padding: 6px 16px">Compare Bidders →</div>
+      </a>
+    </div>
+    
+    <div style="margin-top: 32px">
+      <button class="btn btn-ghost" style="width: 100%; border-radius: 12px" onclick="runDemo()" data-lang-key="btn_demo">⚡ Try Demo (For Judges)</button>
+    </div>
+  </div>
+
+  <section id="about" style="padding: 60px 20px;">
+    <div class="container">
+      <h2 class="center" style="font-size: 1.8rem" data-lang-key="about_heading">About Sahayak AI</h2>
+      <div style="width: 48px; height: 3px; background: var(--saffron); margin: 16px auto 40px;"></div>
+      <p style="max-width: 800px; margin: 0 auto; text-align: justify; opacity: 0.8; font-size: 1.05rem" data-lang-key="about_text">...</p>
+      <div style="max-width: 800px; margin: 32px auto 0; padding: 24px; border-left: 4px solid var(--saffron); background: var(--bg-card-2); border-radius: 0 12px 12px 0;" data-lang-key="mission_text">🎯 Mission: Make government eligibility as simple as a WhatsApp message.</div>
+      <div style="max-width: 800px; margin: 32px auto 0; padding: 24px; border-left: 4px solid var(--saffron); background: var(--bg-card-2); border-radius: 0 12px 12px 0;" data-lang-key="mission_text">🎯 AI-Powered platform to simplify government services for every citizen.</div>
+      <div style="max-width: 800px; margin: 32px auto 0; padding: 24px; border-left: 4px solid var(--saffron); background: var(--bg-card-2); border-radius: 0 12px 12px 0;" data-lang-key="mission_text">🎯 Find eligible schemes, documents and solutions instantly.</div>
+      <div style="max-width: 800px; margin: 32px auto 0; padding: 24px; border-left: 4px solid var(--saffron); background: var(--bg-card-2); border-radius: 0 12px 12px 0;" data-lang-key="mission_text">🎯 Step-by-step guidance in Hindi and English for common government processes.</div>
+    </div>
+  </section>
+
+ <section id="Member" class="Member">
+<h3><span style="color: rgb(200, 202, 184);" text="center">MEET OUR MEMBERS</span></h3>
+
+    <div class="box">  
+  
+       <div data-aos="fade-up" data-aos-duration="800" class="card">
+        <img src="pratik.jpeg" alt="Pratik Shukla" loading="lazy">
+        <h5>Pratik Shukla</h5>
+        <div class="pra">
+          <p>Team Leader</p>
+          <a href="https://biolink.plus/shukla2355"><button>Let's Connect</button></a>
+        </div>
+      </div>
+     
+      <div data-aos="fade-up" data-aos-duration="800" class="card">
+        <img src="abhay1.jpeg" alt="Abhay Kumar Singh" loading="lazy">
+        <h5>Abhay Kumar Singh</h5>
+        <div class="pra">
+          <p>Elite Member</p>
+          <a href="https://biolink.plus/abhay12"><button>Let's Connect</button></a>
+        </div>
+      </div>
+
+      <div data-aos="fade-up" data-aos-duration="800" class="card">
+        <img src="arun.jpeg" alt="Arun Kumar" loading="lazy">
+        <h5>Arun Kumar</h5>
+        <div class="pra">
+          <p>Elite Member</p>
+          <a href="https://biolink.plus/manasvi12"><button>Let's Connect</button></a>
+        </div>
+      </div>
+      <div data-aos="fade-up" data-aos-duration="800" class="card">
+        <img src="Anushka .jpeg" alt="Anushka Gond" loading="lazy">
+        <h5>Anushka Gond</h5>
+        <div class="pra">
+          <p>Elite Member</p>
+          <a href="https://biolink.plus/manasvi12"><button>Let's Connect</button></a>
+        </div>
+      </div>
+      <div data-aos="fade-up" data-aos-duration="800" class="card">
+        <img src="Diksha.jpeg" alt="Diksha" loading="lazy">
+        <h5>Diksha</h5>
+        <div class="pra">
+          <p>Elite Member</p>
+          <a href="https://biolink.plus/manasvi12"><button>Let's Connect</button></a>
+        </div>
+      </div>
+
+    </div>   
+  </section>
+
+  
+  <!-- <section id="contact" style="background: #0A0915; padding: 60px 20px;">
+    <div class="container center">
+      <h2 style="font-size: 1.5rem; margin-bottom: 32px" data-lang-key="contact_heading">Contact Us</h2>
+      <div class="card" style="max-width: 400px; margin: 0 auto; text-align: center">
+        <a href="mailto:SahayakAI_ForYou@protonmail.com" class="text-saffron" style="font-weight: 600; display:block; margin-bottom: 12px">📧 SahayakAI_pratikshukla9871@gmail.com</a>
+        <div class="text-green" style="font-size: 11px; margin-bottom: 24px">Powered by Pratik Shukla 🔒</div>
+        <div style="font-size: 0.9rem; opacity: 0.8">🏆E-Governance Assistant For Citizens — HackerEarth</div>
+      </div>
+    </div>
+  </section> 
+
+  <section id="contact" style="background: #0A0915; padding: 60px 20px;">
+    <div class="container center">
+      <h2 style="font-size: 1.5rem; margin-bottom: 32px" data-lang-key="contact_heading"></h2>
+      <div class="card" style="max-width: 400px; margin: 0 auto; text-align: center">
+        <a href="mailto:SahayakAI_ForYou@protonmail.com" class="text-saffron" style="font-weight: 600; display:block; margin-bottom: 12px">📧 SahayakAI_pratikshukla9871@gmail.com</a>
+        <div class="text-green" style="font-size: 11px; margin-bottom: 24px">Powered by Pratik Shukla 🔒</div>
+        <div style="font-size: 0.9rem; opacity: 0.8">🏆E-Governance Assistant For Citizens — HackerEarth</div>
+      </div>
+    </div>
+  </section> -->
+<section id="contact" style="background:#0A0915; padding:60px 20px;">
+  
+  <h2 style="font-size:1.5rem; margin-bottom:32px; text-align:center;">
+    Contact Us
+  </h2>
+
+  <!-- Flex Container -->
+  <div style="display:flex; justify-content:center; gap:40px; flex-wrap:wrap;">
+
+    <!-- First Box -->
+    <div class="card" style="max-width:400px; text-align:center;">
+      <a href="mailto:SahayakAI_ForYou@protonmail.com"
+         class="text-saffron"
+         style="font-weight:600; display:block; margin-bottom:16px;">
+         📧 SahayakAI_pratikshukla9871@gmail.com
+      </a>
+
+      <div class="text-green"
+           style="font-size:11px; margin-bottom:24px;">
+           Powered by Pratik Shukla 🔒
+      </div>
+
+      <div style="font-size:0.9rem; opacity:0.8;">
+        🏆 E-Governance Assistant For Citizens – HackerEarth
+      </div>
+    </div>
+
+    <!-- Second Box -->
+    <div class="card" style="max-width:400px; text-align:center;">
+      <a href="mailto:SahayakAI_pratikshukla9871@gmail.com"
+         class="text-saffron"
+         style="font-weight:600; display:block; margin-bottom:16px;">
+         Further Details Reach Out to team via 
+         email: pratikshukla@gmail.com
+      </a>
+
+      <div class="text-green"
+           style="font-size:11px; margin-bottom:24px;">
+           Powered by Team Sahayak AI 🔒
+      </div>
+
+      <div style="font-size:0.9rem; opacity:0.8;">
+        <a href="https://buymeacoffee.com/pratikshuk3">Donate</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+  <footer style="border-top: 1px solid var(--border); padding: 24px 20px; text-align: center; font-size: 0.85rem">
+    <div style="opacity: 0.8; margin-bottom: 8px">Sahayak AI — सहायक AI</div>
+    <div style="opacity: 0.5" data-lang-key="footer_text">Powered by Groq · Supabase · Vercel — All Free | Built with ❤️ for E-Governance Assistant For Citizens</div>
+  </footer>
+
+  <script>
+  function runDemo() {
+    localStorage.setItem('sahayak_form', JSON.stringify({
+      state:'Uttar Pradesh', stateCode:'UP', category:'OBC',
+      income:10000, age:35, gender:'Female', district:'Gorakhpur', need:''
+    }));
+    localStorage.setItem('sahayak_mode', 'scheme');
+    window.location.href = 'schemes.html';
+  }
+  </script>
+  <script src="/lang.js"></script>
+  <script src="/app.js"></script>
+
+<!-- Floating Chatbot Button -->
+<div id="chatbot-container">
+  <button id="chatbot-toggle">
+    💬
+  </button>
+
+  <iframe
+    id="chatbot-frame"
+    src="https://www.jotform.com/agent/019e317a83487845a1f91261ccd72591df5c"
+    frameborder="0">
+  </iframe>
+</div>
+
+<style>
+  /* Chatbot Container */
+  #chatbot-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9999;
+  }
+
+  /* Floating Button */
+  #chatbot-toggle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: none;
+    background: #ff9800;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    transition: 0.3s;
+  }
+
+  #chatbot-toggle:hover {
+    transform: scale(1.1);
+  }
+
+  /* Chat Window */
+  #chatbot-frame {
+    width: 350px;
+    height: 500px;
+    border-radius: 15px;
+    border: none;
+    display: none;
+    margin-top: 10px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+    background: white;
+  }
+
+  /* Mobile Responsive */
+  @media(max-width: 480px){
+    #chatbot-frame{
+      width: 90vw;
+      height: 70vh;
+    }
+  }
+</style>
+
+<script>
+  const toggleBtn = document.getElementById("chatbot-toggle");
+  const chatbotFrame = document.getElementById("chatbot-frame");
+
+  toggleBtn.addEventListener("click", () => {
+    if (chatbotFrame.style.display === "block") {
+      chatbotFrame.style.display = "none";
+    } else {
+      chatbotFrame.style.display = "block";
+    }
+  });
+</script>
+
+
+
+</body>
+</html>

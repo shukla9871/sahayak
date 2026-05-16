@@ -1,0 +1,11 @@
+{
+  "name": "Sahayak AI — सहायक AI",
+  "short_name": "Sahayak AI",
+  "description": "Universal eligibility intelligence for citizens and government",
+  "start_url": "/splash.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#F97316",
+  "background_color": "#0F0E17",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

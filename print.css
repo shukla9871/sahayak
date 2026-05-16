@@ -1,0 +1,25 @@
+@media print {
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  
+  .no-print {
+    display: none !important;
+  }
+
+  .letter-box {
+    box-shadow: none !important;
+    border: none !important;
+    background: white !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  .placeholder-highlight {
+    background: transparent !important;
+    border-bottom: 1px dashed black !important;
+  }
+}

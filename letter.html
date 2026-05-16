@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Letter Generator - Sahayak AI</title>
+  <link rel="stylesheet" href="/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Baloo+2:wght@700;800&family=DM+Sans:wght@400;500;600&family=Lora:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    .envelope-loader { margin: 40px auto; width: 60px; height: 40px; background: #FFF3CD; position: relative; border-radius: 4px; border: 2px solid #E8D5B7; animation: bounce 1s infinite alternate; }
+    .envelope-loader::after { content:''; position:absolute; top:0; left:0; right:0; border-top: 20px solid #E8D5B7; border-left: 30px solid transparent; border-right: 30px solid transparent; }
+    @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+  </style>
+</head>
+<body data-page="letter">
+  <div class="noise-overlay"></div>
+  <header>
+    <a href="javascript:history.back()" style="font-weight: 500; opacity: 0.8; margin-right: 16px">← Back</a>
+    <div style="font-weight: 700; font-family: 'Sora', sans-serif">Letter Generator</div>
+    <div style="margin-left:auto">
+      <button onclick="switchLanguage(window.currentLang === 'hi' ? 'en' : 'hi')" class="pill bg-saffron" style="color:white; border:none; cursor:pointer">HI|EN</button>
+    </div>
+  </header>
+
+  <div class="container" style="max-width: 800px; padding: 40px 20px 100px;">
+
+    <!-- Pre-generation Phase -->
+    <div id="phase-input" class="card">
+       <h3 style="margin-bottom: 8px" data-lang-key="situation_title">Describe your situation</h3>
+       <p style="opacity: 0.7; margin-bottom: 16px; font-size: 0.9rem" data-lang-key="situation_sub">This helps write an accurate letter in your language.</p>
+       <textarea id="situation-text" rows="4" placeholder="E.g. I am a widow with two kids, haven't received pension for 3 months..." style="margin-bottom: 24px; resize:vertical"></textarea>
+       <button class="btn btn-saffron" style="width: 100%" onclick="startGeneration()" data-lang-key="btn_generate_letter">Generate My Letter ✍️</button>
+    </div>
+
+    <!-- Loading Phase -->
+    <div id="phase-loading" style="display:none; text-align:center; padding: 40px">
+       <div class="envelope-loader"></div>
+       <div style="font-weight: 500; color: var(--saffron)" id="loading-text" data-lang-key="letter_loading">Writing your letter in English...</div>
+    </div>
+
+    <!-- Result Phase -->
+    <div id="phase-result" style="display:none">
+       <div class="letter-box">
+         <div style="position: absolute; top: 16px; right: 16px; width: 60px; height: 80px; border: 2px solid var(--saffron); opacity: 0.3; transform: rotate(5deg); display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius: 8px">
+            <div style="font-size:24px; color:var(--saffron)">☸</div>
+         </div>
+         <div id="letter-content" style="white-space: pre-wrap;"></div>
+       </div>
+
+       <div style="border:1px solid var(--error); border-radius: 8px; padding: 12px; margin: 24px auto; background: rgba(220,38,38,0.05); max-width: 680px">
+         <div style="font-weight: 600; color: var(--error); margin-bottom: 4px">⚠️ Disclaimer</div>
+         <div style="font-size: 0.85rem; opacity: 0.9" data-lang-key="disclaimer_en"></div>
+       </div>
+
+       <div class="grid grid-cols-2 md:grid-cols-4 gap-4" style="max-width: 680px; margin: 0 auto">
+         <button class="btn" style="background:#1E1B4B; color:white; border: 1px solid var(--border)" onclick="copyLetter()" data-lang-key="btn_copy">Copy 📋</button>
+         <button class="btn btn-saffron" onclick="downloadPDF()" data-lang-key="btn_pdf">PDF 📄</button>
+         <button class="btn" style="background:#25D366; color:white" onclick="shareWhatsApp()" data-lang-key="btn_whatsapp">WhatsApp 💬</button>
+         <button class="btn btn-ghost" onclick="startOver()" data-lang-key="btn_start_over">Start Over 🔄</button>
+       </div>
+    </div>
+
+  </div>
+
+  <script src="/lang.js"></script>
+  <script src="/app.js"></script>
+  <script src="/groq.js"></script>
+  <script src="/saathi.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+       const saved = localStorage.getItem('sahayak_letter_text');
+       if(saved) {
+          document.getElementById('phase-input').style.display = 'none';
+          document.getElementById('phase-result').style.display = 'block';
+          renderLetter(saved);
+          initSaathi();
+       }
+    });
+
+    function startGeneration() {
+      const sit = document.getElementById('situation-text').value;
+      localStorage.setItem('sahayak_situation', sit);
+      document.getElementById('phase-input').style.display = 'none';
+      document.getElementById('phase-loading').style.display = 'block';
+      let lang = localStorage.getItem('sahayak_lang') || 'en';
+      
+      const payload = {
+        type: 'letter',
+        lang: lang,
+        situation: sit,
+        schemeName: localStorage.getItem('sahayak_req_scheme_name') || 'Government Scheme'
+      };
+
+      streamLetter(payload, 
+        (chunk) => {
+           document.getElementById('phase-loading').style.display = 'none';
+           document.getElementById('phase-result').style.display = 'block';
+           document.getElementById('letter-content').innerHTML += chunk.replace(/\\n/g, '<br>');
+        }, 
+        (completeText) => {
+           renderLetter(completeText);
+           localStorage.setItem('sahayak_letter_done', 'true');
+           initSaathi();
+        },
+        (err) => {
+           alert("Failed to generate letter. Using fallback.");
+           const fallback = "Dear Sir/Madam,\\n\\nI am applying for the scheme. Please consider my application.\\n\\n[Your Name]";
+           renderLetter(fallback);
+        }
+      );
+    }
+
+    function renderLetter(text) {
+       // Highlight placeholders like [Your Name]
+       const highlighted = text.replace(/\\[(.*?)\\]/g, '<span class="placeholder-highlight">[$1]</span>');
+       document.getElementById('letter-content').innerHTML = highlighted.replace(/\\n/g, '<br>');
+    }
+
+    function checkPlaceholders() {
+      const txt = document.getElementById('letter-content').innerText;
+      return /\\[.*?\\]/.test(txt);
+    }
+
+    function copyLetter() {
+       if(checkPlaceholders()) showToast(getString('toast_placeholder_warning'), 'warning', 4000);
+       const text = document.getElementById('letter-content').innerText;
+       navigator.clipboard.writeText(text).then(() => {
+          showToast(getString('toast_copied'));
+       }).catch(e => {
+          // fallback
+          alert("Could not copy automatically. Please select text and copy manually.");
+       });
+    }
+
+    function downloadPDF() {
+       if(checkPlaceholders()) showToast(getString('toast_placeholder_warning'), 'warning', 4000);
+       window.print(); // Simple fallback for PDF generation requests
+    }
+
+    function shareWhatsApp() {
+       if(checkPlaceholders()) showToast(getString('toast_placeholder_warning'), 'warning', 4000);
+       const text = encodeURIComponent(document.getElementById('letter-content').innerText);
+       window.open('https://api.whatsapp.com/send?text=' + text);
+    }
+  </script>
+</body>
+</html>

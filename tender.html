@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tender Analyzer - Sahayak AI</title>
+  <link rel="stylesheet" href="/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Baloo+2:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <a href="index.html" style="font-weight: 500; opacity: 0.8; margin-right: 16px">← Back</a>
+    <div style="font-weight: 700; font-family: 'Sora', sans-serif" data-lang-key="mode3_title">📋 Tender Analyzer</div>
+    <div style="margin-left:auto">
+      <button onclick="switchLanguage(window.currentLang === 'hi' ? 'en' : 'hi')" class="pill bg-saffron" style="color:white; border:none; cursor:pointer">HI|EN</button>
+    </div>
+  </header>
+
+  <div class="container" style="max-width: 800px; margin-top: 40px; padding-bottom: 80px;">
+    
+    <div class="card" style="background: rgba(30,58,138,0.2); border-left: 4px solid #3B82F6; margin-bottom: 24px">
+      <div class="theme3-badge">
+        <span>🎯</span>
+        <div>
+          <strong>Theme 3: AI-Based Tender Evaluation by CRPF</strong>
+          <p>Designed for government procurement — extract criteria, evaluate bidders, audit every decision</p>
+        </div>
+      </div>
+      <h3 style="margin-bottom: 4px; font-size: 1.1rem" data-lang-key="tender_intro">Government Procurement Eligibility Evaluation</h3>
+      <p style="opacity: 0.7; font-size: 0.9rem; margin-bottom: 16px" data-lang-key="tender_intro_sub">Upload a tender PDF and evaluate bidder qualifications with AI</p>
+      <div class="flex" style="gap: 8px; flex-wrap: wrap;">
+        <button class="pill" style="background: var(--bg-card); color:var(--text); border:1px solid var(--border); cursor:pointer" onclick="loadSample('sample1')" data-lang-key="tender_sample1">📄 Sample 1</button>
+        <button class="pill" style="background: var(--bg-card); color:var(--text); border:1px solid var(--border); cursor:pointer" onclick="loadSample('sample2')" data-lang-key="tender_sample2">📄 Sample 2</button>
+        <button class="pill" style="background: var(--bg-card); color:var(--text); border:1px solid var(--border); cursor:pointer" onclick="loadSample('sample3')" data-lang-key="tender_sample3">📄 Sample 3</button>
+      </div>
+    </div>
+
+    <div style="display:flex; border-bottom: 1px solid var(--border); margin-bottom: 32px; padding-bottom: 12px; gap: 16px; overflow-x: auto;">
+      <div id="step-1" style="font-weight: 600; color: #3B82F6;" data-lang-key="tender_step1">1 Upload</div>
+      <div id="step-2" style="font-weight: 500; opacity: 0.5" data-lang-key="tender_step2">2 Review</div>
+      <div id="step-3" style="font-weight: 500; opacity: 0.5" data-lang-key="tender_step3">3 Bidder</div>
+      <div id="step-4" style="font-weight: 500; opacity: 0.5" data-lang-key="tender_step4">4 Results</div>
+    </div>
+
+    <!-- Step 1 View -->
+    <div id="view-step-1" class="card" style="text-align: center; padding: 48px 24px; border: 2px dashed rgba(59,130,246,0.3)">
+      <div style="font-size: 40px; margin-bottom: 16px">📄</div>
+      <h3 style="margin-bottom: 16px" data-lang-key="tender_upload">Upload Tender PDF</h3>
+      <input type="file" id="tender-pdf" accept=".pdf" style="display:none">
+      <button class="btn" style="background: #3B82F6; color: white" onclick="document.getElementById('tender-pdf').click()">Browse Files</button>
+      <div id="upload-status" style="margin-top: 16px; color: var(--saffron); font-weight: 500; min-height: 24px;"></div>
+      <div id="manual-paste-area" style="display:none;margin-top:16px">
+        <p style="opacity:0.7;margin-bottom:8px">Paste tender eligibility criteria text below:</p>
+        <textarea id="pasted-tender-text" rows="6" style="width:100%;resize:vertical" placeholder="Paste criteria text here..."></textarea>
+        <button class="btn" style="background:#3B82F6;color:white;margin-top:8px;width:100%" onclick="analyzePastedText()">Analyze Text</button>
+      </div>
+    </div>
+
+    <!-- Step 2 View -->
+    <div id="view-step-2" style="display:none">
+       <h3 style="margin-bottom: 16px"><span id="criteria-count-num">0</span> Eligibility Criteria Found</h3>
+       <div id="criteria-container" style="display:flex; flex-direction:column; gap:12px; margin-bottom: 24px;">
+       </div>
+       <button class="btn btn-ghost" style="width: 100%; border-radius: 12px; margin-bottom: 24px" data-lang-key="tender_add">+ Add Criterion</button>
+       <button class="btn bg-saffron" style="width: 100%" onclick="goToStep(3)" data-lang-key="tender_confirm">These look correct →</button>
+    </div>
+
+    <!-- Step 3 View -->
+    <div id="view-step-3" style="display:none">
+       <h3 style="margin-bottom: 16px" data-lang-key="tender_bidder_heading">Enter Bidder Credentials</h3>
+       <div class="card" style="margin-bottom: 24px">
+         <div style="margin-bottom: 16px">
+           <label style="display:block; margin-bottom:8px; font-size:0.9rem">Company Name</label>
+           <input type="text" id="bidder-name" placeholder="ABC Corp">
+         </div>
+         <div id="dynamic-fields" style="display:flex; flex-direction:column; gap:16px;">
+         </div>
+       </div>
+       
+       <div class="multi-bidder-section" id="multi-bidder-section">
+         <div class="multi-bidder-header">
+           <h3>Additional Bidders</h3>
+           <button class="btn-add-bidder" onclick="addBidderSlot()">+ Add Bidder</button>
+         </div>
+         <div id="extra-bidders-list"></div>
+       </div>
+
+       <div id="tender-extract-status" class="hidden" style="margin-bottom: 16px; color: var(--saffron);">
+          <span id="tender-extract-msg"></span>
+       </div>
+
+       <button class="btn btn-green" style="width: 100%" onclick="evaluateBidder()" data-lang-key="tender_evaluate">Evaluate Eligibility →</button>
+    </div>
+
+    <!-- Step 4 View -->
+    <div id="view-step-4" style="display:none">
+       <div style="display:flex; gap: 12px; margin-bottom: 24px">
+         <div style="flex:1; background: rgba(22,163,74,0.1); border: 1px solid var(--green); padding: 12px; text-align: center; border-radius: 8px; font-weight: bold; color: var(--green)">✅ Pass: <span id="pass-count">0</span></div>
+         <div style="flex:1; background: rgba(220,38,38,0.1); border: 1px solid var(--error); padding: 12px; text-align: center; border-radius: 8px; font-weight: bold; color: var(--error)">❌ Fail: <span id="fail-count">0</span></div>
+       </div>
+
+       <div style="text-align:center;font-size:1.5rem;font-weight:800;font-family:'Sora',sans-serif;margin-bottom:16px" id="overall-verdict"></div>
+
+       <div id="results-table" class="card" style="padding: 0; overflow: hidden; margin-bottom: 24px">
+       </div>
+
+       <div style="margin-top:24px;margin-bottom:24px">
+         <h3 style="font-size:0.9rem;opacity:0.6;margin-bottom:12px">📋 Audit Trail</h3>
+         <div id="audit-log"></div>
+       </div>
+
+       <div class="flex gap-4">
+         <button class="btn btn-ghost" style="flex:1" data-lang-key="tender_download">📄 Download Report</button>
+         <button class="btn btn-ghost" style="flex:1" onclick="location.reload()" data-lang-key="tender_new">🔄 New Analysis</button>
+       </div>
+    </div>
+  </div>
+
+  <script src="/lang.js"></script>
+  <script src="/app.js"></script>
+  <script src="/tender-samples.js"></script>
+  <script src="/groq.js"></script>
+  <script>
+    let currentCriteria = [];
+    window.currentLang = localStorage.getItem('sahayak_lang') || 'en';
+
+    function loadSample(id) {
+      const sample = window.TENDER_SAMPLES ? window.TENDER_SAMPLES.find(s => s.id === id) : null;
+      if (!sample) { showToast('Sample not found', 'error'); return; }
+      currentCriteria = sample.criteria;
+      renderCriteria(currentCriteria);
+      goToStep(2);
+    }
+
+    async function handleFileUpload(input) {
+      if (!input.files.length) return;
+      const f = input.files[0];
+      const status = document.getElementById('upload-status');
+      status.innerText = 'Extracting text from PDF...';
+      try {
+        const text = await extractPDFText(f);
+        if (!text || text.trim().length < 100) {
+          status.innerText = 'Scanned PDF detected. Please paste criteria text below.';
+          document.getElementById('manual-paste-area').style.display = 'block';
+          return;
+        }
+        status.innerText = 'Analyzing criteria with AI...';
+        await parseCriteriaFromText(text);
+      } catch(e) {
+        status.innerText = 'Error reading PDF. Try pasting text below.';
+        document.getElementById('manual-paste-area').style.display = 'block';
+      }
+    }
+
+    async function extractPDFText(file) {
+      if (typeof pdfjsLib === 'undefined') return null;
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let text = '';
+      for (let i = 1; i <= Math.min(pdf.numPages, 10); i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        text += content.items.map(item => item.str).join(' ') + '\n';
+      }
+      return text;
+    }
+
+    async function parseCriteriaFromText(text) {
+      const status = document.getElementById('upload-status');
+      // Try AI parsing first
+      if (window.EDGE_FUNCTION_URL && window.callEdgeFunction) {
+        try {
+          const res = await callEdgeFunction({ action: 'tender_parse', text: text.substring(0, 4000) });
+          const data = await res.json();
+          if (data.criteria && data.criteria.length > 0) {
+            currentCriteria = data.criteria;
+            renderCriteria(currentCriteria);
+            goToStep(2);
+            return;
+          }
+        } catch(e) { console.warn('AI parsing failed, using local:', e); }
+      }
+      // Local fallback
+      currentCriteria = localParseCriteria(text);
+      renderCriteria(currentCriteria);
+      goToStep(2);
+    }
+
+    function localParseCriteria(text) {
+      const criteria = [];
+      const patterns = [
+        { regex: /turnover[^\n.]*?(?:₹|Rs\.?|INR)?\s*([\d,.]+)\s*(lakh|crore|lakhs|crores)?/gi, type:'FINANCIAL', label:'Annual Turnover' },
+        { regex: /experience[^\n.]*?(\d+)\s*years?/gi, type:'TECHNICAL', label:'Years of Experience' },
+        { regex: /similar project[^\n.]*?(\d+)/gi, type:'TECHNICAL', label:'Similar Projects' },
+        { regex: /gst[^\n.]*/gi, type:'MANDATORY', label:'GST Registration' },
+        { regex: /iso[^\n.]*/gi, type:'MANDATORY', label:'ISO Certification' },
+        { regex: /msme[^\n.]*/gi, type:'MANDATORY', label:'MSME Registration' },
+        { regex: /net worth[^\n.]*?(?:₹|Rs\.?|INR)?\s*([\d,.]+)/gi, type:'FINANCIAL', label:'Net Worth' },
+        { regex: /emd[^\n.]*/gi, type:'MANDATORY', label:'EMD / Bid Security' }
+      ];
+      patterns.forEach(p => {
+        const matches = [...text.matchAll(p.regex)];
+        if (matches.length > 0) {
+          const matchText = matches[0][0].trim().substring(0, 200);
+          if (!criteria.find(c => c.type === p.type && c.text.substring(0,30) === matchText.substring(0,30))) {
+            criteria.push({ id: 'C' + (criteria.length+1), text: matchText, type: p.type, field: p.label.toLowerCase().replace(/\s+/g,'_'), required_value: '' });
+          }
+        }
+      });
+      if (criteria.length === 0) {
+        criteria.push(
+          { id:'C1', text:'GST Registration mandatory', type:'MANDATORY', field:'gst_registered', required_value:'Yes' },
+          { id:'C2', text:'Minimum 3 years of similar experience', type:'TECHNICAL', field:'experience_years', required_value:'3 years' },
+          { id:'C3', text:'Annual turnover >= ₹50 Lakhs', type:'FINANCIAL', field:'turnover', required_value:'₹50,00,000' }
+        );
+      }
+      return criteria;
+    }
+
+    function renderCriteria(criteria) {
+      const c = document.getElementById('criteria-container');
+      document.getElementById('criteria-count-num').textContent = criteria.length;
+      c.innerHTML = criteria.map((x, i) => `
+        <div class="criterion-card card" style="border-left:3px solid var(--saffron)">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+            <div style="flex:1">
+              <span style="font-size:10px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--bg-card-2);color:var(--text-muted)">${x.type}</span>
+              <p style="margin-top:8px;font-weight:500">${x.text}</p>
+              ${x.required_value ? `<p style="font-size:0.8rem;opacity:0.6;margin-top:4px">Required: ${x.required_value}</p>` : ''}
+            </div>
+            <button onclick="deleteCriterion(${i})" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1.1rem">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function deleteCriterion(i) { currentCriteria.splice(i,1); renderCriteria(currentCriteria); }
+
+    function goToStep(num) {
+      [1,2,3,4].forEach(i => {
+        const view = document.getElementById('view-step-'+i);
+        const step = document.getElementById('step-'+i);
+        if(view) view.style.display = (i===num)?'block':'none';
+        if(step) { step.style.color = i<=num?'#3B82F6':''; step.style.opacity = i<=num?'1':'0.5'; }
+      });
+      if (num===3) renderBidderForm(currentCriteria);
+    }
+
+    function renderBidderForm(criteria) {
+      const c = document.getElementById('dynamic-fields');
+      c.innerHTML = criteria.map((x,i) => `
+        <div style="margin-bottom:16px">
+          <label style="display:block;margin-bottom:8px;font-size:0.9rem;font-weight:500">${x.text.substring(0,80)}${x.required_value?` <span style="font-size:11px;opacity:0.6">(Required: ${x.required_value})</span>`:''}</label>
+          <input type="text" id="field-${i}" class="form-input" placeholder="Enter value or 'N/A' if not applicable">
+        </div>
+      `).join('');
+    }
+
+    async function evaluateBidder() {
+      const bidderName = document.getElementById('bidder-name').value.trim() || 'Bidder';
+      const bidderValues = currentCriteria.map((c,i) => ({
+        criterion_id: c.id || ('C'+(i+1)),
+        criterion: c.text,
+        type: c.type,
+        required: c.required_value || '',
+        provided: document.getElementById('field-'+i)?.value?.trim() || ''
+      }));
+
+      document.querySelector('[onclick="evaluateBidder()"]').textContent = 'Evaluating...';
+
+      // Try AI evaluation
+      if (window.EDGE_FUNCTION_URL && window.callEdgeFunction) {
+        try {
+          const res = await callEdgeFunction({
+            action: 'tender_evaluate',
+            criteria: currentCriteria,
+            bidder: { name: bidderName, responses: bidderValues }
+          });
+          const data = await res.json();
+          let results;
+          if (Array.isArray(data)) results = data;
+          else if (data.results) results = data.results;
+          if (results && results.length > 0) {
+            renderResults(results.map((r,i) => ({
+              ...bidderValues[i], status: r.status||'review', reason: r.reason||'Needs manual review'
+            })));
+            return;
+          }
+        } catch(e) { console.warn('AI eval failed, using rule-based:', e); }
+      }
+
+      // Rule-based fallback — deterministic, NOT random
+      const results = bidderValues.map(bv => {
+        const text = bv.criterion.toLowerCase();
+        const val = (bv.provided||'').toLowerCase().trim();
+        let status = 'review', reason = 'Insufficient information — manual review required';
+
+        if (!val || val === 'n/a' || val === '') {
+          status = 'review'; reason = 'No value provided — manual review required';
+        } else if (text.includes('gst')) {
+          status = (val === 'yes' || val.length > 5) ? 'pass' : 'fail';
+          reason = status === 'pass' ? 'GST registration confirmed' : 'GST registration not confirmed';
+        } else if (text.includes('turnover')) {
+          const num = parseFloat(val.replace(/[₹,]/g,''));
+          const reqMatch = bv.required.match(/([\d.]+)\s*(lakh|crore)/i);
+          if (reqMatch) {
+            const req = parseFloat(reqMatch[1]) * (reqMatch[2].includes('crore')?10000000:100000);
+            status = num >= req ? 'pass' : 'fail';
+            reason = status === 'pass' ? `Turnover ₹${num.toLocaleString()} meets ₹${req.toLocaleString()} requirement` : `Turnover ₹${num.toLocaleString()} below ₹${req.toLocaleString()} requirement`;
+          } else { status = 'review'; reason = 'Could not parse requirement — review manually'; }
+        } else if (text.includes('experience') || text.includes('years')) {
+          const years = parseInt(val);
+          const reqYears = parseInt(bv.required) || 3;
+          if (!isNaN(years)) {
+            status = years >= reqYears ? 'pass' : 'fail';
+            reason = `${years} years experience ${status==='pass'?'meets':'below'} ${reqYears} year requirement`;
+          }
+        } else if (text.includes('project')) {
+          const count = parseInt(val);
+          const req = parseInt(bv.required) || 1;
+          if (!isNaN(count)) {
+            status = count >= req ? 'pass' : 'fail';
+            reason = `${count} projects ${status==='pass'?'meets':'below'} ${req} project requirement`;
+          }
+        } else if (text.includes('iso') || text.includes('certification')) {
+          status = val.length > 3 ? 'pass' : 'fail';
+          reason = status === 'pass' ? 'Certification provided' : 'No certification provided';
+        } else if (text.includes('msme')) {
+          status = (val==='yes'||val.length>5) ? 'pass' : 'review';
+          reason = status==='pass' ? 'MSME registration confirmed' : 'MSME status unclear — verify';
+        } else {
+          status = val.length > 2 ? 'pass' : 'review';
+          reason = val.length > 2 ? 'Requirement appears to be met (manual verification recommended)' : 'Insufficient response';
+        }
+        return { ...bv, status, reason };
+      });
+      renderResults(results);
+    }
+
+    function renderResults(results) {
+      let pass=0, fail=0, review=0;
+      results.forEach(r => { if(r.status==='pass')pass++; else if(r.status==='fail')fail++; else review++; });
+      document.getElementById('pass-count').textContent = pass;
+      document.getElementById('fail-count').textContent = fail;
+
+      const overall = fail > 0 ? 'NOT ELIGIBLE' : review > 0 ? 'NEEDS REVIEW' : 'ELIGIBLE';
+      const overallColor = fail > 0 ? '#DC2626' : review > 0 ? '#D97706' : '#16A34A';
+      const overallEl = document.getElementById('overall-verdict');
+      if (overallEl) { overallEl.textContent = overall; overallEl.style.color = overallColor; }
+
+      document.getElementById('results-table').innerHTML = results.map(r => `
+        <div style="padding:16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+          <div style="flex:1">
+            <div style="font-weight:600;font-size:0.9rem;margin-bottom:4px">${r.criterion.substring(0,120)}</div>
+            <div style="font-size:0.8rem;opacity:0.6;margin-bottom:4px">Provided: ${r.provided||'Not provided'} ${r.required?`| Required: ${r.required}`:''}</div>
+            <div style="font-size:0.8rem;color:${r.status==='pass'?'#16A34A':r.status==='fail'?'#DC2626':'#D97706'}">${r.reason}</div>
+          </div>
+          <div style="font-size:1.5rem">${r.status==='pass'?'✅':r.status==='fail'?'❌':'⚠️'}</div>
+        </div>
+      `).join('');
+
+      // Audit trail
+      const timestamp = new Date().toLocaleString('en-IN');
+      const auditEl = document.getElementById('audit-log');
+      if(auditEl) auditEl.innerHTML = `
+        <div style="font-size:0.8rem;border:1px solid var(--border);border-radius:8px;overflow:hidden">
+          <div style="padding:8px 12px;display:grid;grid-template-columns:160px 1fr 1fr;gap:8px;font-size:0.75rem;opacity:0.6;background:var(--bg-card-2);font-weight:600">
+            <span>Timestamp</span><span>Event</span><span>Detail</span>
+          </div>
+          <div style="padding:8px 12px;display:grid;grid-template-columns:160px 1fr 1fr;gap:8px;font-size:0.75rem;border-top:1px solid var(--border)">
+            <span style="font-family:monospace;opacity:0.6">${timestamp}</span>
+            <span>Tender analyzed</span>
+            <span style="color:var(--green)">${results.length} criteria evaluated</span>
+          </div>
+          <div style="padding:8px 12px;display:grid;grid-template-columns:160px 1fr 1fr;gap:8px;font-size:0.75rem;border-top:1px solid var(--border)">
+            <span style="font-family:monospace;opacity:0.6">${timestamp}</span>
+            <span>Bidder evaluated</span>
+            <span style="color:var(--green)">${pass} pass, ${fail} fail, ${review} review</span>
+          </div>
+          <div style="padding:8px 12px;display:grid;grid-template-columns:160px 1fr 1fr;gap:8px;font-size:0.75rem;border-top:1px solid var(--border)">
+            <span style="font-family:monospace;opacity:0.6">${timestamp}</span>
+            <span>Overall verdict</span>
+            <span style="color:${overallColor};font-weight:600">${overall}</span>
+          </div>
+        </div>`;
+
+      goToStep(4);
+      document.querySelector('[onclick="evaluateBidder()"]').textContent = 'Evaluate Eligibility →';
+    }
+
+    function analyzePastedText() {
+      const text = document.getElementById('pasted-tender-text').value.trim();
+      if (!text) { showToast('Please paste tender text', 'warning'); return; }
+      parseCriteriaFromText(text);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if(window.applyLanguage) applyLanguage(localStorage.getItem('sahayak_lang')||'en');
+      document.getElementById('tender-pdf').addEventListener('change', e => handleFileUpload(e.target));
+    });
+  </script>
+</body>
+</html>

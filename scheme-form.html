@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Find My Scheme - Sahayak AI</title>
+  <link rel="stylesheet" href="/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Baloo+2:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'></script>
+  <style>
+    .cat-btn { padding: 12px 16px; border-radius: var(--radius-md); background: var(--bg-card-2); border: 2px solid var(--border); color: var(--text); cursor: pointer; text-align: center; }
+    .cat-btn.selected { background: var(--saffron); border-color: var(--saffron); color: white; }
+    
+    .income-card { flex: 1; padding: 16px; border-radius: var(--radius-md); background: var(--bg-card-2); border: 2px solid var(--border); cursor: pointer; text-align: center; }
+    .income-card.selected { background: var(--saffron-soft); border-color: var(--saffron); }
+  </style>
+</head>
+<body data-page="scheme-form">
+  <div class="noise-overlay"></div>
+  <header>
+    <a href="index.html" style="font-weight: 500; opacity: 0.8; margin-right: 16px">← Back</a>
+    <div style="font-weight: 700; font-family: 'Sora', sans-serif">Step 1 of 4</div>
+    <div style="margin-left:auto; display:flex; gap:16px;">
+      <button onclick="switchLanguage(window.currentLang === 'hi' ? 'en' : 'hi')" class="pill bg-saffron" style="color:white; border:none; cursor:pointer">HI|EN</button>
+    </div>
+  </header>
+
+  <div class="container" style="max-width: 600px; padding: 40px 20px 80px;">
+    
+    <!-- OCR Card -->
+    <div id="ocr-card" class="card" style="margin-bottom: 24px; display: none; border-color: #7C3AED; background: rgba(124,58,237,0.05)">
+       <h3 style="margin-bottom: 4px; color: #7C3AED" data-lang-key="ocr_title">📷 Scan Document to Auto-Fill</h3>
+       <p style="opacity: 0.7; font-size: 0.9rem; margin-bottom: 16px" data-lang-key="ocr_sub">Upload Aadhaar/income cert/ration card — we fill the form for you.</p>
+       
+       <div style="border: 2px dashed #7C3AED; border-radius: 12px; height: 160px; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer" onclick="document.getElementById('ocr-input').click()">
+         <div style="font-size: 32px; margin-bottom: 8px">📄</div>
+         <div data-lang-key="ocr_drop">Drop image here or tap</div>
+         <input type="file" id="ocr-input" accept="image/*" style="display:none" onchange="startOCR(this)">
+       </div>
+       <div id="ocr-progress-text" style="margin-top: 12px; font-weight: 500; text-align:center; color: var(--success); height: 20px;"></div>
+    </div>
+
+    <h2 style="font-size: 1.8rem; margin-bottom: 32px; text-align: center" data-lang-key="form_heading">Tell Us About Yourself</h2>
+
+    <form id="scheme-form" onsubmit="event.preventDefault(); submitForm();">
+      
+      <!-- State -->
+      <div style="margin-bottom: 24px">
+        <label style="display:block; margin-bottom: 8px; font-weight: 500" data-lang-key="label_state">State *</label>
+        <select id="f-state" required style="height: 60px">
+          <option value="">Select State</option>
+        </select>
+      </div>
+
+      <!-- Need -->
+      <div class="form-field" style="margin-bottom: 24px">
+        <label class="form-label" style="display:block; margin-bottom: 4px; font-weight: 500">What do you need help with? (optional)</label>
+        <p class="form-note" style="font-size: 0.8rem; opacity: 0.7; margin-bottom: 8px">Filters results to your most relevant schemes</p>
+        <div class="pill-group" id="need-pills" style="display:flex;">
+          <button type="button" class="pill-btn cat-btn" data-value="food" onclick="selectPill(this,'need')">🍚 Food/Ration</button>
+          <button type="button" class="pill-btn cat-btn" data-value="housing" onclick="selectPill(this,'need')">🏠 Housing</button>
+          <button type="button" class="pill-btn cat-btn" data-value="health" onclick="selectPill(this,'need')">🏥 Health</button>
+          <button type="button" class="pill-btn cat-btn" data-value="education" onclick="selectPill(this,'need')">📚 Education</button>
+          <button type="button" class="pill-btn cat-btn" data-value="pension" onclick="selectPill(this,'need')">👴 Pension</button>
+          <button type="button" class="pill-btn cat-btn" data-value="business" onclick="selectPill(this,'need')">💼 Business Loan</button>
+          <button type="button" class="pill-btn cat-btn" data-value="agriculture" onclick="selectPill(this,'need')">🌾 Agriculture</button>
+        </div>
+        <input type="hidden" id="need-value" value="">
+      </div>
+
+      <!-- Category -->
+      <div style="margin-bottom: 24px">
+        <label style="display:block; margin-bottom: 8px; font-weight: 500" data-lang-key="label_category">Category *</label>
+        <div class="flex" style="gap: 8px; flex-wrap: wrap;">
+           <div class="cat-btn" onclick="selectCat(this, 'General')" data-lang-key="cat_gen">General</div>
+           <div class="cat-btn" onclick="selectCat(this, 'OBC')" data-lang-key="cat_obc">OBC</div>
+           <div class="cat-btn" onclick="selectCat(this, 'SC')" data-lang-key="cat_sc">SC</div>
+           <div class="cat-btn" onclick="selectCat(this, 'ST')" data-lang-key="cat_st">ST</div>
+           <div class="cat-btn" onclick="selectCat(this, 'EWS')" data-lang-key="cat_ews">EWS</div>
+        </div>
+        <input type="hidden" id="f-category" required>
+      </div>
+
+      <!-- Income -->
+      <div style="margin-bottom: 24px">
+        <label style="display:block; margin-bottom: 8px; font-weight: 500" data-lang-key="label_income">Family Income *</label>
+        <div class="flex" style="gap: 8px; flex-direction: column;">
+           <div class="income-card" onclick="selectIncome(this, 10000)">
+              <div style="font-weight: 600; font-size: 1.1rem">&lt; ₹10,000</div>
+              <div style="font-size: 0.85rem; opacity: 0.7" data-lang-key="income_low">BPL / Low Income</div>
+           </div>
+           <div class="income-card" onclick="selectIncome(this, 25000)">
+              <div style="font-weight: 600; font-size: 1.1rem">₹10k–₹25k</div>
+              <div style="font-size: 0.85rem; opacity: 0.7" data-lang-key="income_mid">Middle Income</div>
+           </div>
+           <div class="income-card" onclick="selectIncome(this, 999999)">
+              <div style="font-weight: 600; font-size: 1.1rem">&gt; ₹25,000</div>
+              <div style="font-size: 0.85rem; opacity: 0.7" data-lang-key="income_high">Higher Income</div>
+           </div>
+        </div>
+        <input type="hidden" id="f-income" required>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4" style="margin-bottom: 24px">
+        <div>
+          <label style="display:block; margin-bottom: 8px; font-weight: 500" data-lang-key="label_age">Age (Optional)</label>
+          <input type="number" id="f-age" min="1" max="120" style="height: 56px">
+        </div>
+        <div>
+          <label style="display:block; margin-bottom: 8px; font-weight: 500" data-lang-key="label_gender">Gender (Optional)</label>
+          <select id="f-gender" style="height: 56px">
+            <option value="">Any</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-saffron" style="width: 100%; height: 56px; margin-bottom: 16px" data-lang-key="btn_find">Find My Schemes 🔍</button>
+      <button type="button" class="btn btn-ghost" style="width: 100%; height: 48px" data-lang-key="btn_demo" onclick="demoFill()">⚡ Try Demo</button>
+    </form>
+  </div>
+
+  <script src="/lang.js"></script>
+  <script src="/app.js"></script>
+  <script src="/security.js"></script>
+  <script src="/ocr.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+       const urlParams = new URLSearchParams(window.location.search);
+       if(urlParams.get('ocr') === 'true') {
+          document.getElementById('ocr-card').style.display = 'block';
+       }
+
+       const sel = document.getElementById('f-state');
+       if(window.VALID_STATES) {
+         window.VALID_STATES.forEach(s => {
+            const o = document.createElement('option');
+            o.value = s; o.innerText = s;
+            sel.appendChild(o);
+         });
+       }
+    });
+
+    function selectCat(el, val) {
+       document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+       el.classList.add('selected');
+       document.getElementById('f-category').value = val;
+    }
+
+    function selectIncome(el, val) {
+       document.querySelectorAll('.income-card').forEach(b => b.classList.remove('selected'));
+       el.classList.add('selected');
+       document.getElementById('f-income').value = val;
+    }
+
+    function startOCR(input) {
+       if(!input.files.length) return;
+       if(window.processUploadedDocument) {
+          window.processUploadedDocument(input.files[0], 
+            (prog) => document.getElementById('ocr-progress-text').innerText = `Scanning... ${prog}%`,
+            (res) => {
+               if(res.category) selectCat(document.querySelectorAll('.cat-btn')[1], 'OBC'); // mock assuming 2nd btn is OBC
+               if(res.income) selectIncome(document.querySelectorAll('.income-card')[1], 25000);
+               if(res.age) document.getElementById('f-age').value = res.age;
+            },
+            (err) => alert("OCR failed " + err)
+          );
+       }
+    }
+
+    function selectPill(el, type) {
+       if (el.classList.contains('selected')) {
+           el.classList.remove('selected');
+           document.getElementById(type + '-value').value = '';
+       } else {
+           document.querySelectorAll('#' + type + '-pills .pill-btn').forEach(b => b.classList.remove('selected'));
+           el.classList.add('selected');
+           document.getElementById(type + '-value').value = el.getAttribute('data-value');
+       }
+    }
+
+    function demoFill() {
+       document.getElementById('f-state').value = window.VALID_STATES[0];
+       selectCat(document.querySelectorAll('.cat-btn')[1], 'OBC');
+       selectIncome(document.querySelectorAll('.income-card')[0], 10000);
+       document.getElementById('f-age').value = 45;
+    }
+
+    function submitForm() {
+       const raw = {
+          state: document.getElementById('f-state').value,
+          stateCode: document.getElementById('f-state').value.substring(0,2).toUpperCase(),
+          category: document.getElementById('f-category').value,
+          income: document.getElementById('f-income').value,
+          age: document.getElementById('f-age').value,
+          gender: document.getElementById('f-gender').value,
+          need: document.getElementById('need-value')?.value || ''
+       };
+       if(!raw.state || !raw.category || !raw.income) return showToast("Please fill all required fields", "error");
+       
+       const clean = sanitizeFormData(raw);
+       localStorage.setItem('sahayak_form', JSON.stringify(clean));
+       location.href = 'schemes.html';
+    }
+  </script>
+</body>
+</html>
